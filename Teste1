@@ -1,0 +1,127 @@
+ <!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aviso Importante</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background-color: #f0f2f5;
+      text-align: center;
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      max-width: 350px;
+      width: 100%;
+    }
+    .btn-group {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    button {
+      padding: 12px 24px;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      flex: 1;
+    }
+    .btn-sim { background-color: #28a745; color: white; }
+    .btn-nao { background-color: #dc3545; color: white; }
+  </style>
+</head>
+<body>
+
+<div class="card" id="box">
+  <h2 id="titulo">Carregando...</h2>
+  <p id="mensagem">Aguarde um momento.</p>
+  <div class="btn-group" id="botoes" style="display: none;"></div>
+</div>
+
+<script>
+  let etapa = 0;
+  let respostaCorreta = "SIM"; // Define qual é a resposta certa na rodada atual
+
+  // Executa o ciclo dos 10 avisos iniciais
+  function iniciarPegadinha() {
+    etapa = 1;
+    exibirAviso();
+  }
+
+  function exibirAviso() {
+    if (etapa <= 10) {
+      alert(`[Aviso ${etapa}/10] Você caiu em uma pegadinha!`);
+      etapa++;
+      setTimeout(exibirAviso, 100);
+    } else {
+      mostrarDesafioFinal();
+    }
+  }
+
+  // Monta a tela final com botões que alternam aleatoriamente de lado
+  function mostrarDesafioFinal() {
+    document.getElementById("titulo").innerText = "Pergunta Final";
+    document.getElementById("mensagem").innerText = "Você quer sair do loop?";
+    
+    const containerBotoes = document.getElementById("botoes");
+    containerBotoes.style.display = "flex";
+    containerBotoes.innerHTML = "";
+
+    // Sorteia a ordem dos botões (50% de chance para cada lado)
+    const inverterOrdem = Math.random() < 0.5;
+    respostaCorreta = Math.random() < 0.5 ? "SIM" : "NAO";
+
+    const btn1 = document.createElement("button");
+    const btn2 = document.createElement("button");
+
+    if (!inverterOrdem) {
+      configurarBotao(btn1, "SIM", "btn-sim");
+      configurarBotao(btn2, "NÃO", "btn-nao");
+    } else {
+      configurarBotao(btn1, "NÃO", "btn-nao");
+      configurarBotao(btn2, "SIM", "btn-sim");
+    }
+
+    containerBotoes.appendChild(btn1);
+    containerBotoes.appendChild(btn2);
+  }
+
+  function configurarBotao(btn, texto, classe) {
+    btn.innerText = texto;
+    btn.className = classe;
+    btn.onclick = () => checarResposta(texto === "SIM" ? "SIM" : "NAO");
+  }
+
+  function checarResposta(escolha) {
+    if (escolha === respostaCorreta) {
+      alert("Parabéns! Você conseguiu sair do loop.");
+      document.getElementById("titulo").innerText = "Fim!";
+      document.getElementById("mensagem").innerText = "Pegadinha concluída com sucesso.";
+      document.getElementById("botoes").style.display = "none";
+    } else {
+      alert("Resposta errada! Voltando ao início...");
+      document.getElementById("botoes").style.display = "none";
+      iniciarPegadinha();
+    }
+  }
+
+  // Inicia automaticamente ao carregar a página
+  window.onload = iniciarPegadinha;
+</script>
+
+</body>
+</html>
